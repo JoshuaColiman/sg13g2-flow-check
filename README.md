@@ -52,3 +52,4 @@ docker run --rm -e PDK=$PDK -v "$PWD":/foss/designs/demo "$IMAGE@$IMAGE_DIGEST" 
 | 2026-12-12 | `docker info` failed | Docker engine not running | Start Docker Desktop |
 | 2026-12-13 | File created in container was missing on the host | Folder not mounted | Use `-v "$PWD":/foss/designs/demo` |
 | 2026-12-13 | CI warning, Node 20 deprecated | Old action versions | Update actions to their latest major versions |
+| 2026-12-13 | CI failed instantly, "workflow file issue" | A stray paste ended up inside the workflow file | `git diff` against the last green commit, restored the file with `git checkout 712ec41 -- <file>` |
