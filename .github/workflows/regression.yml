@@ -36,7 +36,7 @@ jobs:
       - name: Simulate and check buffer
         run: docker run --rm -e PDK=$PDK -v "$PWD":/foss/designs/demo "$IMAGE@$IMAGE_DIGEST" --skip bash demo/scripts/run_sim.sh
 
-      - name: Upload results
+[200~git status      - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
