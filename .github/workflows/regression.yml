@@ -1,0 +1,44 @@
+name: SG13G2 regression
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:          # manual "Run workflow" button
+  schedule:
+    - cron: "0 6 * * 1"       # every Monday, to catch upstream changes
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The image is several GB. Free space on the runner first.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      # Read IMAGE, IMAGE_TAG, IMAGE_DIGEST and PDK from the single source of truth.
+      - name: Load versions.env
+        run: grep -v '^#' versions.env >> "$GITHUB_ENV"
+
+      - name: Pull image by digest
+        run: docker pull "$IMAGE@$IMAGE_DIGEST"
+
+      # The container user (uid 1000) must be able to write results.
+      - name: Allow container to write
+        run: chmod -R a+rwX .
+
+      - name: Version check
+        run: docker run --rm -e PDK=$PDK -v "$PWD":/foss/designs/demo "$IMAGE@$IMAGE_DIGEST" --skip bash demo/scripts/versions.sh --check
+
+      - name: Simulate and check buffer
+        run: docker run --rm -e PDK=$PDK -v "$PWD":/foss/designs/demo "$IMAGE@$IMAGE_DIGEST" --skip bash demo/scripts/run_sim.sh
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buffer-results
+          path: sim/results/
