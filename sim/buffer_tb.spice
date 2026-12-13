@@ -1,0 +1,32 @@
+* CMOS buffer testbench, IHP SG13G2
+* Two inverters in series: output follows input, with more drive strength.
+
+* Model parameters, typical corner. Found through sourcepath in .spiceinit.
+.lib cornerMOSlv.lib mos_tt
+
+* Supply, 1.2 V nominal for low voltage devices
+.param vdd_val=1.2
+Vdd vdd 0 {vdd_val}
+
+* Input, swept by the dc analysis
+Vin in 0 0
+
+* Stage 1, small inverter: in -> mid (inverted)
+* Pins: drain gate source bulk. PMOS 2x wider to balance the switching point.
+XMP1 mid in vdd vdd sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMN1 mid in 0   0   sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+
+* Stage 2, 4x larger inverter: mid -> out (inverted again, so out follows in)
+XMP2 out mid vdd vdd sg13_lv_pmos w=8u l=0.13u ng=1 m=1
+XMN2 out mid 0   0   sg13_lv_nmos w=4u l=0.13u ng=1 m=1
+
+* Load the buffer has to drive
+Cload out 0 50f
+
+.control
+  dc Vin 0 1.2 0.005
+  wrdata results/vtc.txt v(out)
+  meas dc vm find v(in) when v(out)=0.6
+  quit
+.endc
+.end
