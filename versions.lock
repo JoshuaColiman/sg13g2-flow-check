@@ -1,0 +1,10 @@
+image=hpretl/iic-osic-tools:2026.11
+digest=sha256:bc8a36ad88a3c9a8edf24cb4fa97141aaa570e1243be50b28eb90f980498e380
+pdk=ihp-sg13g2
+ngspice=ngspice-47
+openvaf=OpenVAF-Reloaded 20260616-64-gaec9367-dirty
+xschem=XSCHEM V3.4.8RC
+klayout=KLayout 0.30.14
+magic=8.3.706
+librelane=LibreLane v3.1.0.dev6
+python=Python 3.12.3
